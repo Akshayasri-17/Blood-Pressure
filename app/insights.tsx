@@ -1,133 +1,95 @@
-import { Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
-import { BarChart, LineChart, ProgressChart } from "react-native-chart-kit";
+import { StyleSheet, Text, View } from "react-native";
 import { useBP } from "./context/BPContext";
-
-const screenWidth = Dimensions.get("window").width;
 
 export default function Insights() {
   const { readings } = useBP();
 
-  const systolic = readings.slice(0, 6).map(r => r.systolic).reverse();
-  const pulse = readings.slice(0, 6).map(r => r.pulse).reverse();
+  if (readings.length === 0) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.empty}>No readings yet 📭</Text>
+      </View>
+    );
+  }
 
-  const healthScore =
-    readings.length === 0
-      ? 0.8
-      : readings[0].systolic < 120
-      ? 0.9
-      : 0.6;
+  // Average calculation
+  const avgSys =
+    readings.reduce((sum, r) => sum + r.systolic, 0) / readings.length;
+  const avgDia =
+    readings.reduce((sum, r) => sum + r.diastolic, 0) / readings.length;
+
+  // Today count
+  const today = new Date().toDateString();
+  const todayCount = readings.filter(
+    (r) => new Date(r.date).toDateString() === today
+  ).length;
+
+  // Status
+  let status = "🟢 Normal";
+  if (avgSys >= 130 || avgDia >= 80) status = "🔴 High";
+  else if (avgSys >= 120) status = "🟡 Elevated";
 
   return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.title}>Health Insights 💜</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>Health Insights</Text>
 
-      {/* Donut Chart */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Overall Health</Text>
-        <ProgressChart
-          data={{ labels: ["Health"], data: [healthScore] }}
-          width={screenWidth - 40}
-          height={180}
-          strokeWidth={14}
-          radius={60}
-          chartConfig={chartConfig}
-          hideLegend={false}
-        />
-        <Text style={styles.goodText}>
-          {healthScore > 0.7 ? "You're doing good 😊" : "Needs attention ⚠️"}
+        <Text style={styles.label}>Average BP</Text>
+        <Text style={styles.value}>
+          {avgSys.toFixed(0)} / {avgDia.toFixed(0)}
         </Text>
       </View>
 
-      {/* Line Chart */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Blood Pressure Trend</Text>
-        {systolic.length === 0 ? (
-          <Text style={styles.noData}>No data yet</Text>
-        ) : (
-          <LineChart
-            data={{
-              labels: systolic.map((_, i) => `${i + 1}`),
-              datasets: [{ data: systolic }],
-            }}
-            width={screenWidth - 40}
-            height={220}
-            chartConfig={chartConfig}
-            bezier
-            style={styles.chart}
-          />
-        )}
+        <Text style={styles.label}>Today’s Readings</Text>
+        <Text style={styles.value}>{todayCount}</Text>
       </View>
 
-      {/* Bar Chart */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Pulse Comparison</Text>
-        {pulse.length === 0 ? (
-          <Text style={styles.noData}>No data yet</Text>
-        ) : (
-          <BarChart
-            data={{
-              labels: pulse.map((_, i) => `${i + 1}`),
-              datasets: [{ data: pulse }],
-            }}
-            width={screenWidth - 40}
-            height={220}
-            chartConfig={chartConfig}
-            style={styles.chart}
-          />
-        )}
+        <Text style={styles.label}>Current Status</Text>
+        <Text style={styles.status}>{status}</Text>
       </View>
-    </ScrollView>
+    </View>
   );
 }
-
-const chartConfig = {
-  backgroundGradientFrom: "#020617",
-  backgroundGradientTo: "#020617",
-  decimalPlaces: 0,
-  color: (opacity = 1) => `rgba(139, 92, 246, ${opacity})`,
-  labelColor: () => "#CBD5E1",
-  propsForDots: {
-    r: "6",
-    strokeWidth: "2",
-    stroke: "#22D3EE",
-  },
-};
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#020617",
     padding: 20,
+    backgroundColor: "#F5F6FA",
   },
   title: {
-    fontSize: 26,
-    fontWeight: "700",
-    color: "#E9D5FF",
+    fontSize: 22,
+    fontWeight: "600",
     marginBottom: 20,
+    color: "#333",
   },
   card: {
-    backgroundColor: "#0F172A",
-    borderRadius: 20,
+    backgroundColor: "#FFF",
     padding: 16,
-    marginBottom: 20,
+    borderRadius: 14,
+    marginBottom: 16,
+    elevation: 2,
   },
-  cardTitle: {
-    color: "#E9D5FF",
-    fontSize: 16,
-    marginBottom: 10,
+  label: {
+    fontSize: 14,
+    color: "#666",
   },
-  goodText: {
+  value: {
+    fontSize: 26,
+    fontWeight: "bold",
+    marginTop: 6,
+  },
+  status: {
+    fontSize: 20,
+    fontWeight: "600",
+    marginTop: 6,
+  },
+  empty: {
+    fontSize: 18,
+    color: "#666",
     textAlign: "center",
-    marginTop: 10,
-    color: "#A7F3D0",
-    fontSize: 16,
-  },
-  noData: {
-    color: "#94A3B8",
-    textAlign: "center",
-    marginVertical: 20,
-  },
-  chart: {
-    borderRadius: 16,
+    marginTop: 50,
   },
 });

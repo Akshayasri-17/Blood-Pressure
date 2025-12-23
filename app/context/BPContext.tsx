@@ -9,7 +9,7 @@ type Reading = {
 
 type BPContextType = {
   readings: Reading[];
-  addReading: (r: Reading) => void;
+  addReading: (r: Omit<Reading, "date">) => void;
 };
 
 const BPContext = createContext<BPContextType | null>(null);
@@ -17,8 +17,12 @@ const BPContext = createContext<BPContextType | null>(null);
 export function BPProvider({ children }: { children: React.ReactNode }) {
   const [readings, setReadings] = useState<Reading[]>([]);
 
-  const addReading = (reading: Reading) => {
-    setReadings((prev) => [reading, ...prev]);
+  const addReading = (r: Omit<Reading, "date">) => {
+    const newReading: Reading = {
+      ...r,
+      date: new Date().toLocaleString(),
+    };
+    setReadings((prev) => [newReading, ...prev]);
   };
 
   return (
@@ -30,6 +34,6 @@ export function BPProvider({ children }: { children: React.ReactNode }) {
 
 export function useBP() {
   const ctx = useContext(BPContext);
-  if (!ctx) throw new Error("useBP must be used inside BPProvider");
+  if (!ctx) throw new Error("useBP must be inside BPProvider");
   return ctx;
 }

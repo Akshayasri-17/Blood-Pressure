@@ -1,43 +1,48 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { useBP } from "./context/BPContext";
+import { AnimatedCircularProgress } from "react-native-circular-progress";
 
-export default function Dashboard() {
+export default function Home() {
   const router = useRouter();
   const { readings } = useBP();
+
   const latest = readings[0];
+  const sys = latest?.systolic ?? 0;
+  const dia = latest?.diastolic ?? 0;
+
+  const status =
+    sys < 120 && dia < 80 ? "Normal" : sys < 140 ? "Elevated" : "High";
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Blood Pressure 💜</Text>
+      <Text style={styles.title}>Blood Pressure</Text>
 
-      {!latest ? (
-        <Text style={styles.noData}>No readings yet</Text>
-      ) : (
-        <View style={styles.card}>
-          <Text style={styles.bp}>
-            {latest.systolic} / {latest.diastolic}
-          </Text>
-          <Text>Pulse: {latest.pulse}</Text>
-          <Text style={styles.date}>{latest.date}</Text>
-        </View>
-      )}
+      <AnimatedCircularProgress
+        size={220}
+        width={18}
+        fill={(sys / 180) * 100}
+        tintColor="#20c997"
+        backgroundColor="#e9ecef"
+      >
+        {() => (
+          <View style={styles.center}>
+            <Text style={styles.bp}>{sys}/{dia}</Text>
+            <Text style={styles.unit}>mmHg</Text>
+            <Text style={styles.status}>{status}</Text>
+          </View>
+        )}
+      </AnimatedCircularProgress>
 
-      <View style={styles.grid}>
-        <Pressable style={styles.box} onPress={() => router.push("add-reading")}>
-          <Text>➕ Add</Text>
+      <View style={styles.buttons}>
+        <Pressable style={styles.btn} onPress={() => router.push("/add-reading")}>
+          <Text>➕ Add Reading</Text>
         </Pressable>
-
-        <Pressable style={styles.box} onPress={() => router.push("history")}>
+        <Pressable style={styles.btn} onPress={() => router.push("/history")}>
           <Text>📜 History</Text>
         </Pressable>
-
-        <Pressable style={styles.box} onPress={() => router.push("insights")}>
+        <Pressable style={styles.btn} onPress={() => router.push("/insights")}>
           <Text>📊 Insights</Text>
-        </Pressable>
-
-        <Pressable style={styles.box} onPress={() => router.push("status")}>
-          <Text>😊 Status</Text>
         </Pressable>
       </View>
     </View>
@@ -45,23 +50,18 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: "#F5F3FF" },
-  title: { fontSize: 26, fontWeight: "700", marginBottom: 20 },
-  noData: { color: "#6B7280" },
-  card: {
-    backgroundColor: "#DDD6FE",
-    padding: 20,
-    borderRadius: 18,
-    marginBottom: 20,
-  },
-  bp: { fontSize: 36, fontWeight: "700" },
-  date: { fontSize: 12, color: "#6B7280" },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  box: {
-    width: "48%",
-    backgroundColor: "#EDE9FE",
-    padding: 20,
-    borderRadius: 16,
+  container: { flex: 1, alignItems: "center", justifyContent: "center" },
+  title: { fontSize: 22, fontWeight: "700", marginBottom: 20 },
+  center: { alignItems: "center" },
+  bp: { fontSize: 36, fontWeight: "bold" },
+  unit: { color: "#666" },
+  status: { marginTop: 6, color: "#20c997", fontWeight: "600" },
+  buttons: { marginTop: 30, width: "80%" },
+  btn: {
+    backgroundColor: "#f1f3f5",
+    padding: 14,
+    borderRadius: 14,
+    marginVertical: 6,
     alignItems: "center",
   },
 });

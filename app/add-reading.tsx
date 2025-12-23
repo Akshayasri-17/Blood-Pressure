@@ -4,48 +4,91 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useBP } from "./context/BPContext";
 
 export default function AddReading() {
+  const [systolic, setSystolic] = useState("");
+  const [diastolic, setDiastolic] = useState("");
+  const [pulse, setPulse] = useState("");
+
   const { addReading } = useBP();
   const router = useRouter();
 
-  const [s, setS] = useState("");
-  const [d, setD] = useState("");
-  const [p, setP] = useState("");
-
-  const save = () => {
+  const handleSave = () => {
+    // save locally in context
     addReading({
-      systolic: Number(s),
-      diastolic: Number(d),
-      pulse: Number(p),
-      date: new Date().toLocaleString(),
+      systolic: Number(systolic),
+      diastolic: Number(diastolic),
+      pulse: Number(pulse),
     });
+
+    // go back after saving
     router.back();
   };
 
   return (
     <View style={styles.container}>
-      <TextInput style={styles.input} placeholder="Systolic" keyboardType="numeric" onChangeText={setS} />
-      <TextInput style={styles.input} placeholder="Diastolic" keyboardType="numeric" onChangeText={setD} />
-      <TextInput style={styles.input} placeholder="Pulse" keyboardType="numeric" onChangeText={setP} />
+      <Text style={styles.title}>Add Blood Pressure</Text>
 
-      <Pressable style={styles.btn} onPress={save}>
-        <Text style={{ color: "white" }}>Save Reading</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Systolic (e.g. 120)"
+        keyboardType="numeric"
+        value={systolic}
+        onChangeText={setSystolic}
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Diastolic (e.g. 80)"
+        keyboardType="numeric"
+        value={diastolic}
+        onChangeText={setDiastolic}
+      />
+
+      <TextInput
+        style={styles.input}
+        placeholder="Pulse (e.g. 72)"
+        keyboardType="numeric"
+        value={pulse}
+        onChangeText={setPulse}
+      />
+
+      <Pressable style={styles.button} onPress={handleSave}>
+        <Text style={styles.buttonText}>Save Reading</Text>
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20 },
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: "#F5F6FA",
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "600",
+    marginBottom: 20,
+    color: "#333",
+  },
   input: {
     borderWidth: 1,
-    padding: 14,
+    borderColor: "#CCC",
     borderRadius: 12,
-    marginBottom: 16,
+    padding: 14,
+    fontSize: 16,
+    marginBottom: 14,
+    backgroundColor: "#FFF",
   },
-  btn: {
-    backgroundColor: "#7C3AED",
+  button: {
+    backgroundColor: "#6A5ACD",
     padding: 16,
     borderRadius: 14,
     alignItems: "center",
+    marginTop: 10,
+  },
+  buttonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });
